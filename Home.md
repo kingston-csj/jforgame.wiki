@@ -8,11 +8,12 @@ Welcome to the jforgame wiki!
  ## 添加需要持久化的db实体
 当你有个db数据需要持久化，比如Player对象，只需要让该类继承BaseEntity, 同时Player类加上@Entity，然后在各个需要持久化的字段加上@Column注解。需要特别注意的是，每个BaseEntity至少需要一个字段使用@Id注解作为主键，用于查找与修改操作。当然，你需要在db库加上Player的表结构。
 当你的Player对象需要入库，你只需要这样操作
-    Player p = new Player;
+`   Player p = new Player;
     p.setId(123456L);
     p.setName("robot");
     p.setInsert();
-    DbService.getInstance().add2Queue(player);
+    DbService.getInstance().add2Queue(player);`
+    
 当你的Player对象有属性变更，你只需要这样操作
     player.setUpdate();
     DbService.getInstance().add2Queue(player);
