@@ -1,6 +1,7 @@
-Welcome to the jforgame wiki!
+Welcome to the jforgame wiki!  
+
 欢迎使用jforgame，这是一个用java编写的轻量级手游服务器框架。
-该框架吸取了笔者参与的众多手游项目的成功经验，从中精挑细选了各个模块的优秀实现。希望每个模块都能以一种优雅简便的api供外部使用，当然，由于笔者经验问题，部分实现仍有诸多不足，希望大家一起完善，一起改进，这也是开源的目的。
+该框架吸取了笔者参与的众多手游项目的成功经验，从中精挑细选了各个模块的优秀实现。希望每个模块都能以一种优雅简便的api供外部使用。当然，由于笔者经验问题，部分实现仍有诸多不足，希望大家一起完善，一起改进，这也是开源的目的。
 
 框架网关选择的是Mina，当然，您也可以选择使用Netty，改动的代码应该不大（只是应该，^_^）。
 
@@ -28,3 +29,21 @@ Welcome to the jforgame wiki!
 1. 新增消息映射器XXController，使用@Controller注解；
 2. 绑定请求消息与对应的Method方法，使用@RequestMapper注解，获取请求参数后，转交给对应的业务管理类。
 
+## 事件驱动模型支持
+使用@Listener和@EventHandler注解可以轻松将事件类型与对应的业务方法绑定在一起，例如：
+    @Listener
+public class SkillListener {
+	
+	@EventHandler(value=EventType.LEVEL_UP)
+	public void onPlayerLevelup(EventPlayerLevelUp levelUpEvent) {
+		System.err.println(getClass().getSimpleName()+"捕捉到事件"+levelUpEvent);
+	}
+
+}
+
+## GM命令支持
+GM命令允许你快速修改内存数据，你只需要编写自己的gm命令相应的表达式模式，通过正则表达式解析参数，交给具体的业务代码处理。
+例如 ^reloadConfig\\s+([a-zA-Z_]+)" 这样的模型可以用来匹配 "reloadConfig CofingPlayerLevel" 这样的命令，表示重载"CofingPlayerLevel"这张配置表。
+
+## 后台运维管理
+  使用http方向，允许后台管理网站通过http的方式发送后台命令。例如发出 “http://localhost:8080/?cmd=1”的请求来关闭游戏服务。
