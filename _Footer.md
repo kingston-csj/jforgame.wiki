@@ -1,0 +1,55 @@
+ GettingStarted  
+
+## 客户端通信协议  
+客户端服务端采用了protobuf作为消息协议，同时，为了避免省去编写.proto文件的麻烦，引入jprotobuf工具库，只需要加入相应注解即可。  
+protobuf本来不需要为协议字段添加相应的getter/setter方法，为了让通信层更有拓展性，还是推荐加入这些方法。
+
+## 通信协议编写
+ 客户端通信协议需要继承Message类，请求协议统一以Req开头，推送协议统一以Res开头。Message类需用使用@MessageMeta绑定模块号与cmd。
+ 业务模块号在Modules申明，而cmd在对应的业务模块内部自行定义即可，无需统一管理。
+
+ ## 新增业务模块方法
+1. 新增消息映射器XXController，使用@Controller注解；
+2. 绑定请求消息与对应的Method方法，使用@RequestMapper注解，获取请求参数后，转交给对应的业务管理类。  
+
+ ## 添加需要持久化的db实体
+当你有个db数据需要持久化，比如Player对象，只需要让该类继承BaseEntity, 同时Player类加上@Entity，然后在各个需要持久化的字段加上@Column注解。需要特别注意的是，每个BaseEntity至少需要一个字段使用@Id注解作为主键，用于查找与修改操作。当然，你需要在db库加上Player的表结构。
+当你的Player对象需要入库，你只需要这样操作
+
+   Player p = new Player();  
+   p.setId(123456L);  
+   p.setName();  
+   p.setInsert();  
+   DbService.getInstance().add2Queue(player);
+  
+当你的Player对象有属性变更，你只需要这样操作  
+   
+   player.setUpdate();  
+   DbService.getInstance().add2Queue(player);
+    
+    
+## 使用缓存系统
+本框架使用了guava cache构建了一套缓存系统，当你需要获取数据库某个对象时，如果对象已在内存，则直接返回该对象；否则，自动从数据库把它捞取上来并加入缓存，你只需要让对象的业务模块集成CacheService即可。例如：  
+   public class PlayerManager extends CacheService<Long, Player>
+    
+## 事件驱动模型支持
+使用@Listener和@EventHandler注解可以轻松将事件类型与对应的业务方法绑定在一起，例如：  
+@Listener  
+public class SkillListener {  
+    @EventHandler(value=EventType.LEVEL_UP)  
+    public void onPlayerLevelup(EventPlayerLevelUp levelUpEvent) {  
+         System.err.println(getClass().getSimpleName()+"捕捉到事件"+levelUpEvent);  
+    }  
+}
+
+## GM命令支持
+GM命令允许你快速修改内存数据，你只需要编写自己的gm命令相应的表达式模式，通过正则表达式解析参数，交给具体的业务代码处理。
+例如 ^reloadConfig\\s+([a-zA-Z_]+)" 这样的模型可以用来匹配 "reloadConfig CofingPlayerLevel" 这样的命令，表示重载"CofingPlayerLevel"这张配置表。
+
+## 后台运维管理
+  使用http方向，允许后台管理网站通过http的方式发送后台命令。例如关闭游戏服务的请求如下  
+  http://localhost:8080/?cmd=1  
+
+## 测试环境部署(Linux环境）  
+在测试环境，只需执行代码根目录下的onekey.sh脚本即可一键完成停服->更新->起服的操作。  
+若只需要执行当中任一步骤，则执行根目录下的admin.sh，根据需要传入stop/update/start参数。  
