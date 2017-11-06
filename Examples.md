@@ -16,31 +16,33 @@ protobuf本来不需要为协议字段添加相应的getter/setter方法，为�
 当你有个db数据需要持久化，比如Player对象，只需要让该类继承BaseEntity, 同时Player类加上@Entity，然后在各个需要持久化的字段加上@Column注解。需要特别注意的是，每个BaseEntity至少需要一个字段使用@Id注解作为主键，用于查找与修改操作。当然，你需要在db库加上Player的表结构。
 当你的Player对象需要入库，你只需要这样操作
 
-   Player p = new Player();  
+```Player p = new Player();  
    p.setId(123456L);  
    p.setName();  
    p.setInsert();  
    DbService.getInstance().add2Queue(player);
+```  
   
 当你的Player对象有属性变更，你只需要这样操作  
    
-   player.setUpdate();  
-   DbService.getInstance().add2Queue(player);
-    
-    
+```player.setUpdate();  
+   DbService.getInstance().add2Queue(player);  
+```
+      
 ## 使用缓存系统
 本框架使用了guava cache构建了一套缓存系统，当你需要获取数据库某个对象时，如果对象已在内存，则直接返回该对象；否则，自动从数据库把它捞取上来并加入缓存，你只需要让对象的业务模块集成CacheService即可。例如：  
    public class PlayerManager extends CacheService<Long, Player>
     
 ## 事件驱动模型支持
 使用@Listener和@EventHandler注解可以轻松将事件类型与对应的业务方法绑定在一起，例如：  
-@Listener  
+```@Listener  
 public class SkillListener {  
     @EventHandler(value=EventType.LEVEL_UP)  
     public void onPlayerLevelup(EventPlayerLevelUp levelUpEvent) {  
          System.err.println(getClass().getSimpleName()+"捕捉到事件"+levelUpEvent);  
     }  
-}
+}  
+```
 
 ## GM命令支持
 GM命令允许你快速修改内存数据，你只需要编写自己的gm命令相应的表达式模式，通过正则表达式解析参数，交给具体的业务代码处理。
@@ -48,7 +50,7 @@ GM命令允许你快速修改内存数据，你只需要编写自己的gm命令�
 
 ## 后台运维管理
   使用http方向，允许后台管理网站通过http的方式发送后台命令。例如关闭游戏服务的请求如下  
-  http://localhost:8080/?cmd=1  
+```http://localhost:8080/?cmd=1 ``` 
 
 ## 测试环境部署(Linux环境）  
 在测试环境，只需执行代码根目录下的onekey.sh脚本即可一键完成停服->更新->起服的操作。  
