@@ -1,11 +1,11 @@
-GettingStarted  
+Getting Started  
 
 ## 客户端通信协议  
 客户端服务端默认采用protobuf作为通信协议，同时，为了避免省去编写.proto文件的麻烦，引入jprotobuf工具库，只需要加入相应注解即可。  
-protobuf本来不需要为协议字段添加相应的getter/setter方法，为了让通信层更有拓展性，还是推荐加入这些方法。
+protobuf本来不需要为协议字段添加相应的getter/setter方法，为了让通信层更有拓展性，还是推荐加入这些方法。  
 作为可选方案，也提供了基于java的反射机制完成消息的编解码。  
 因为通信层的设计是服务端客户端工作对接最为关键的第一步。所以，很多时候需要由双方来决定选择哪种通信协议最为方便。  
-
+   
 
 ## 通信协议编写
  客户端通信协议需要继承Message类，请求协议统一以Req开头，推送协议统一以Res开头。Message类需用使用@MessageMeta绑定模块号与cmd。
@@ -19,7 +19,8 @@ protobuf本来不需要为协议字段添加相应的getter/setter方法，为�
 当你有个db数据需要持久化，比如Player对象，只需要让该类继承BaseEntity, 同时Player类加上@Entity，然后在各个需要持久化的字段加上@Column注解。需要特别注意的是，每个BaseEntity至少需要一个字段使用@Id注解作为主键，用于查找与修改操作。当然，你需要在db库加上Player的表结构。
 当你的Player对象需要入库，你只需要这样操作
 
-```Player p = new Player();  
+```
+   Player p = new Player();  
    p.setId(123456L);  
    p.setName();  
    p.setInsert();  
@@ -28,7 +29,8 @@ protobuf本来不需要为协议字段添加相应的getter/setter方法，为�
   
 当你的Player对象有属性变更，你只需要这样操作  
    
-```player.setUpdate();  
+```
+   player.setUpdate();  
    DbService.getInstance().add2Queue(player);  
 ```
       
@@ -40,7 +42,8 @@ protobuf本来不需要为协议字段添加相应的getter/setter方法，为�
  
 ## 事件驱动模型支持
 使用@Listener和@EventHandler注解可以轻松将事件类型与对应的业务方法绑定在一起，例如：  
-```@Listener  
+```
+@Listener  
 public class SkillListener {  
     @EventHandler(value=EventType.LEVEL_UP)  
     public void onPlayerLevelup(EventPlayerLevelUp levelUpEvent) {  
@@ -54,8 +57,22 @@ GM命令允许你快速修改内存数据，你只需要编写自己的gm命令�
 例如 ^reloadConfig\\s+([a-zA-Z_]+)" 这样的模型可以用来匹配 "reloadConfig CofingPlayerLevel" 这样的命令，表示重载"CofingPlayerLevel"这张配置表。
 
 ## 后台运维管理
-  使用http方向，允许后台管理网站通过http的方式发送后台命令。例如关闭游戏服务的请求如下  
-```http://localhost:8080/?cmd=1 ``` 
+  框架自带http服务器，允许后台管理网站通过http的方式发送管理命令。例如关闭游戏服务的请求如下  
+```http://localhost:8080/?cmd=1 ```   
+新增一条后台指令，非常方便，例如  
+```
+@CommandHandler(cmd=HttpCommands.CLOSE_SERVER)
+public class CloseServerCommandHandler extends HttpCommandHandler {
+	@Override
+	public HttpCommandResponse action(HttpCommandParams httpParams) {
+		LoggerSystem.HTTP_COMMAND.getLogger().info("收到后台命令，准备停服");
+		SchedulerManager.INSTANCE.registerUniqueTimeoutTask("http_close_server", () -> {
+			Runtime.getRuntime().exit(0);
+		},  5*1000);
+		return HttpCommandResponse.valueOfSucc();
+	}
+}
+```
 
 ## 测试环境部署(Linux环境）  
 在测试环境，只需执行代码根目录下的onekey.sh脚本即可一键完成停服->更新->起服的操作。  
