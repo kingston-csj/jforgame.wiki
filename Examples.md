@@ -3,8 +3,9 @@ GettingStarted
 ## 客户端通信协议  
 客户端服务端默认采用protobuf作为通信协议，同时，为了避免省去编写.proto文件的麻烦，引入jprotobuf工具库，只需要加入相应注解即可。  
 protobuf本来不需要为协议字段添加相应的getter/setter方法，为了让通信层更有拓展性，还是推荐加入这些方法。
-作为可选方案，也提供了基于java的反射机制完成消息的编解码。
-因为通信层的设计是服务端客户端工作对接最为关键的第一步。所以，很多时候需要由双方来决定选择哪种通信协议最为方便。
+作为可选方案，也提供了基于java的反射机制完成消息的编解码。  
+因为通信层的设计是服务端客户端工作对接最为关键的第一步。所以，很多时候需要由双方来决定选择哪种通信协议最为方便。  
+
 
 ## 通信协议编写
  客户端通信协议需要继承Message类，请求协议统一以Req开头，推送协议统一以Res开头。Message类需用使用@MessageMeta绑定模块号与cmd。
@@ -33,7 +34,8 @@ protobuf本来不需要为协议字段添加相应的getter/setter方法，为�
       
 ## 使用缓存系统
 本框架使用了guava cache构建了一套缓存系统，当你需要获取数据库某个对象时，如果对象已在内存，则直接返回该对象；否则，自动从数据库把它捞取上来并加入缓存，你只需要让对象的业务模块集成CacheService即可。例如：  
-``` public class PlayerManager extends CacheService<Long, Player>
+```
+  public class PlayerManager extends CacheService<Long, Player>
 ```  
  
 ## 事件驱动模型支持
