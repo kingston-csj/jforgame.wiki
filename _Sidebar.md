@@ -4,4 +4,4 @@
 
 ## Communicaiton  
 *  [FAQ](https://github.com/kingston-csj/jforgame/wiki/FAQ)  
-*  [Blogs](http://blog.csdn.net/column/details/16043.html)  
+*  [Blogs](https://blog.csdn.net/littleschemer/category_9269220.html)  
