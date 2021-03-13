@@ -1,4 +1,6 @@
 FAQ  
+*  导入项目所有模块后，启动报错 java.io.FileNotFoundException: configs/version.properties (No such file or directory)
+开发工具需要将src同目录的configs视为代码目录！如果导入项目所有模块，还需要设置好工作区间。例如idea设置：run->EditConfirations->Workingdirectory,设置为**\jforgame\jforgame-server。
 *  该架构是专为手游开发的，那么是否可以用于页游呢？  
 该框架不仅仅只能用于手游项目，页游项目同样适用。如果页游客户端通信采用websocket的话，那么服务端只需要做一点点改动。若客户端采用http请求的方式，服务端的通信层就需要做相应的改动。  
 *  该项目网关选择的是Mina还是Netty呢？  
