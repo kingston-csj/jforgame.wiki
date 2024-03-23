@@ -10,7 +10,7 @@ jprotobuf本来不需要为协议字段添加相应的getter/setter方法，为�
     <artifactId>jforgame-codec-protobuf</artifactId>
     <version>1.0.0</version>
 </dependency>
-```　  
+```  
 使用反射自动编解码，只需引入以下依赖  
 ```xml
 <dependency>
@@ -18,15 +18,15 @@ jprotobuf本来不需要为协议字段添加相应的getter/setter方法，为�
     <artifactId>jforgame-codec-struct</artifactId>
     <version>1.0.0</version>
 </dependency>
-```　  
-## netty版socket网络通信(亦可选择mina)  
+```  
+ ## netty版socket网络通信(亦可选择mina)  
 ```xml
 <dependency>
     <groupId>io.github.jforgame</groupId>
     <artifactId>jforgame-socket-netty</artifactId>
     <version>1.0.0</version>
 </dependency>
-```　 
+```  
 采用默认组件的话，只需一行代码启动服务器  
 ```java
 	TcpSocketServerBuilder.newBuilder().bindingPort(HostAndPort.valueOf(ServerConfig.getInstance().getServerPort()))
@@ -35,9 +35,8 @@ jprotobuf本来不需要为协议字段添加相应的getter/setter方法，为�
 	.setSocketIoDispatcher(new MessageIoDispatcher(ServerScanPaths.MESSAGE_PATH))
 	.build()
 	.start();
-```　 
-  
-## 通信协议编写
+```  
+ ## 通信协议编写
  客户端通信协议需要实现Message接口，请求协议统一以Req开头，推送协议统一以Res开头。Message类需用使用@MessageMeta绑定模块号与cmd。
  业务模块号在Modules申明，而cmd在对应的业务模块内部自行定义即可，无需统一管理。
 
@@ -46,18 +45,15 @@ jprotobuf本来不需要为协议字段添加相应的getter/setter方法，为�
 2. 模块消息映射器命名为XXController，并使用@MessageRoute注解。
 3. 绑定请求消息与对应的Method方法，使用@RequestMapper注解，获取请求参数后，转交给对应的业务管理类。  
   
-
- ## 添加需要持久化的db实体
+## 添加需要持久化的db实体
 当你有个db数据需要持久化，比如Player对象，只需要让该类继承BaseEntity, 同时Player类加上@Entity，然后在各个需要持久化的字段加上@Column注解。需要特别注意的是，每个BaseEntity至少需要一个字段使用@Id注解作为主键，用于查找与修改操作。只要添加这些注解，框架会自动帮您在数据库生成新表或者增加新的字段，无须手动操作数据库schema。
 当你的Player对象需要入库，你只需要这样操作(无须手动设置db状态!!)
-
 ```
    Player p = new Player();  
    p.setId(123456L);  
    p.setName();   
    DbService.getInstance().add2Queue(player);
 ```  
-  
 当你的Player对象有属性变更，你只需要这样操作  
    
 ```
@@ -82,14 +78,15 @@ public class SkillListener {
     }  
 }  
 ```
-
 ## GM命令支持
 GM命令允许你快速修改内存数据，你只需要编写自己的gm命令相应的表达式模式，通过正则表达式解析参数，交给具体的业务代码处理。
 例如 ^reloadConfig\\s+([a-zA-Z_]+)" 这样的模型可以用来匹配 "reloadConfig CofingPlayerLevel" 这样的命令，表示重载"CofingPlayerLevel"这张配置表。
 
 ## 后台运维管理
   框架自带http服务器，允许后台管理网站通过http的方式发送管理命令。例如关闭游戏服务的请求如下  
-```http://localhost:8080/?cmd=1 ```   
+```
+http://localhost:8080/?cmd=1
+```   
 新增一条后台指令，非常方便，例如  
 ```
 @CommandHandler(cmd=HttpCommands.CLOSE_SERVER)
@@ -104,7 +101,6 @@ public class CloseServerCommandHandler extends HttpCommandHandler {
 	}
 }
 ```
-
 ## 测试环境部署(Linux环境）  
 在测试环境，只需执行代码根目录下的onekey.sh脚本即可一键完成停服->更新->起服的操作。  
 若只需要执行当中任一步骤，则执行根目录下的admin.sh，根据需要传入stop/update/start参数。  
