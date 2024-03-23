@@ -1,17 +1,49 @@
 ## 客户端通信协议  
-客户端服务端默认采用protobuf作为通信协议，同时，为了避免省去编写.proto文件的麻烦，引入jprotobuf工具库，只需要加入相应注解即可。  
+客户端服务端可以采用protobuf作为通信协议，同时，为了避免省去编写.proto文件的麻烦，引入jprotobuf工具库，只需要加入相应注解即可。  
 jprotobuf本来不需要为协议字段添加相应的getter/setter方法，为了让通信层便于切换，还是推荐加入这些方法。  
 由于通信层的设计是服务端客户端工作对接最为关键的第一步，需要双方共同决定选择哪种通信协议最为方便。  
-作为可选方案，也提供了基于java的反射机制自动完成消息的编解码。　　    
-
+作为可选方案，也提供了基于java的反射机制自动完成消息的编解码。  
+使用protobuf编解码，只需引入以下依赖  
+```xml
+<dependency>
+    <groupId>io.github.jforgame</groupId>
+    <artifactId>jforgame-codec-protobuf</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```　  
+使用反射自动编解码，只需引入以下依赖  
+```xml
+<dependency>
+    <groupId>io.github.jforgame</groupId>
+    <artifactId>jforgame-codec-struct</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```　  
+## netty版socket网络通信(亦可选择mina)  
+```xml
+<dependency>
+    <groupId>io.github.jforgame</groupId>
+    <artifactId>jforgame-socket-netty</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```　 
+采用默认组件的话，只需一行代码启动服务器  
+```java
+	TcpSocketServerBuilder.newBuilder().bindingPort(HostAndPort.valueOf(ServerConfig.getInstance().getServerPort()))
+	.setMessageFactory(GameMessageFactory.getInstance())
+	.setMessageCodec(new StructMessageCodec())
+	.setSocketIoDispatcher(new MessageIoDispatcher(ServerScanPaths.MESSAGE_PATH))
+	.build()
+	.start();
+```　 
   
 ## 通信协议编写
- 客户端通信协议需要继承Message类，请求协议统一以Req开头，推送协议统一以Res开头。Message类需用使用@MessageMeta绑定模块号与cmd。
+ 客户端通信协议需要实现Message接口，请求协议统一以Req开头，推送协议统一以Res开头。Message类需用使用@MessageMeta绑定模块号与cmd。
  业务模块号在Modules申明，而cmd在对应的业务模块内部自行定义即可，无需统一管理。
 
  ## 业务处理器（消息路由）  
 1. 基于java的反射技术。每一个模块用一个类，模块的每一种操作绑定对应的方法体。  
-2. 模块消息映射器命名为XXController，并使用@Controller注解；  
+2. 模块消息映射器命名为XXController，并使用@MessageRoute注解。
 3. 绑定请求消息与对应的Method方法，使用@RequestMapper注解，获取请求参数后，转交给对应的业务管理类。  
   
 
