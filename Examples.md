@@ -82,6 +82,62 @@ public class SkillListener {
 GM命令允许你快速修改内存数据，你只需要编写自己的gm命令相应的表达式模式，通过正则表达式解析参数，交给具体的业务代码处理。
 例如 ^reloadConfig\\s+([a-zA-Z_]+)" 这样的模型可以用来匹配 "reloadConfig CofingPlayerLevel" 这样的命令，表示重载"CofingPlayerLevel"这张配置表。
 
+
+## 跨服支持（**自带**）
+跨服请求与响应包，必须继承Traceable，绑定回调id。这里不在协议层设计的原因是，大部分消息无需该字段，减少消息头长度。
+```
+// 服务端
+import jforgame.socket.share.IdSession;
+import jforgame.socket.share.annotation.MessageRoute;
+import jforgame.socket.share.annotation.RequestHandler;
+
+@MessageRoute
+public class HelloMsgRoute {
+
+    @RequestHandler
+    public Object sayHello(IdSession session, int index, ReqHello request) {
+        ResHello response = new ResHello();
+        response.setContent("hello, rpc");
+        response.setIndex(index);
+        return response;
+    }
+}
+```
+```
+// 客户端，同时支持同步模式、异步模式！！
+    SocketIoDispatcher msgDispatcher = new SocketIoDispatcherAdapter() {
+    @Override
+    public void dispatch(IdSession session, Object message) {
+        System.err.println("收到消息<-- " + message.getClass().getSimpleName() + "=" + JsonUtil.object2String(message));
+    }
+    @Override
+    public void exceptionCaught(IdSession session, Throwable cause) {
+	cause.printStackTrace();
+	}
+    };
+    SocketClient socketClient = new TcpSocketClient(msgDispatcher, GameMessageFactory.getInstance(), new StructMessageCodec(), hostPort);
+    IdSession session = socketClient.openSession();
+
+    ResHello response = (ResHello) RpcMessageClient.request(session, new ReqHello());
+    System.out.println("rpc 消息同步调用");
+    System.out.println(response);
+
+    RpcMessageClient.callBack(session, new ReqHello(), new RequestCallback() {
+    @Override
+    public void onSuccess(Object callBack) {
+        System.err.println("rpc 消息异步调用");
+        ResHello response = (ResHello) callBack;
+	System.err.println(response);
+	}
+
+	@Override
+	public void onError(Throwable error) {
+	     System.out.println("----onError");
+   	     error.printStackTrace();
+	}
+	});
+```
+
 ## 后台运维管理
   框架自带http服务器，允许后台管理网站通过http的方式发送管理命令。例如关闭游戏服务的请求如下  
 ```
