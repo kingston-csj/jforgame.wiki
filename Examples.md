@@ -84,7 +84,7 @@ GM命令允许你快速修改内存数据，你只需要编写自己的gm命令�
 
 
 ## 跨服支持（**自带**）
-跨服请求与响应包，必须继承Traceable，绑定回调id。这里不在协议层设计的原因是，大部分消息无需该字段，减少消息头长度。
+跨服请求与响应包，与普通的协议无异，根据客户端发送的序列号绑定请求与回调。
 ```
 // 服务端
 import jforgame.socket.share.IdSession;
@@ -104,7 +104,7 @@ public class HelloMsgRoute {
 }
 ```
 ```
-// 客户端，同时支持同步模式、异步模式！！
+// 客户端，同时支持同步模式、异步模式、Promise模式！！
     SocketIoDispatcher msgDispatcher = new SocketIoDispatcherAdapter() {
     @Override
     public void dispatch(IdSession session, Object message) {
@@ -136,10 +136,23 @@ public class HelloMsgRoute {
    	     error.printStackTrace();
 	}
 	});
+
+    // future可以实现嵌套调用，避免“回调地狱”
+    RpcMessageClient.future(session, new ReqHello()).thenCompose(o -> {
+        ResHello response2 = (ResHello) o;
+        System.out.println("rpc 消息future调用");
+        System.out.println(response2);
+        return RpcMessageClient.future(session, new ReqHello());
+    }).thenAccept(o -> {
+        System.out.println("rpc 消息future调用，继续处理");
+        ResHello response3 = (ResHello) o;
+        System.out.println(response3);
+    });
+
 ```
 
 ## 后台运维管理
-  框架自带http服务器，允许后台管理网站通过http的方式发送管理命令。例如关闭游戏服务的请求如下  
+  demo使用带http服务器（也可以使用springMVC），允许后台管理网站通过http的方式发送管理命令。例如关闭游戏服务的请求如下  
 ```
 http://localhost:8080/?cmd=1
 ```   
